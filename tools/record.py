@@ -25,13 +25,11 @@ def validate(record: dict, *, legacy: bool = False) -> list[str]:
     if "collection" in record:
         problems += _each(record["collection"], "collection", _collection_entry)
     if legacy and "legacy" in record:
-        problems += _texts(record["legacy"], "legacy", ("meta", "footer"))
+        problems += _object(record["legacy"], "legacy", _legacy)
     return problems
 
 
 def _topic(topic, path, legacy):
-    if not isinstance(topic, dict):
-        return [f"{path}: 객체여야 함"]
     problems = _unknown(topic, {"headline", "summary", "sources", "score"}, f"{path}.")
     problems += _text(topic.get("headline"), f"{path}.headline")
     problems += _text(topic.get("summary"), f"{path}.summary")
@@ -41,8 +39,6 @@ def _topic(topic, path, legacy):
 
 
 def _source(source, path):
-    if not isinstance(source, dict):
-        return [f"{path}: 객체여야 함"]
     problems = _unknown(source, {"outlet", "url"}, f"{path}.")
     problems += _text(source.get("outlet"), f"{path}.outlet")
     problems += _url(source.get("url"), f"{path}.url")
@@ -50,12 +46,14 @@ def _source(source, path):
 
 
 def _sector(sector, path):
-    return _texts(sector, path, ("name", "reason"))
+    return _text_fields(sector, path, ("name", "reason"))
+
+
+def _legacy(legacy, path):
+    return _text_fields(legacy, path, ("meta", "footer"))
 
 
 def _collection_entry(entry, path):
-    if not isinstance(entry, dict):
-        return [f"{path}: 객체여야 함"]
     problems = _unknown(entry, {"outlet", "reached", "articles", "error"}, f"{path}.")
     problems += _text(entry.get("outlet"), f"{path}.outlet")
     if not isinstance(entry.get("reached"), bool):
@@ -78,10 +76,8 @@ def _note(note, path):
     return problems
 
 
-def _texts(value, path, keys):
-    """텍스트 칸만으로 된 객체."""
-    if not isinstance(value, dict):
-        return [f"{path}: 객체여야 함"]
+def _text_fields(value, path, keys):
+    """텍스트 칸만으로 된 객체의 칸들."""
     problems = _unknown(value, keys, f"{path}.")
     for key in keys:
         problems += _text(value.get(key), f"{path}.{key}")
@@ -115,9 +111,16 @@ def _at_least_one(value, path, check):
 
 
 def _each(value, path, check):
+    """객체의 목록."""
     if not isinstance(value, list):
         return [f"{path}: 목록이어야 함"]
-    return [p for i, item in enumerate(value) for p in check(item, f"{path}[{i}]")]
+    return [p for i, item in enumerate(value) for p in _object(item, f"{path}[{i}]", check)]
+
+
+def _object(value, path, check):
+    if not isinstance(value, dict):
+        return [f"{path}: 객체여야 함"]
+    return check(value, path)
 
 
 def _unknown(value, known, prefix):
