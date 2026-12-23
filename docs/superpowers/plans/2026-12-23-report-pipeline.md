@@ -47,7 +47,7 @@
 | 경로 | 책임 |
 |---|---|
 | `tools/record.py` | 리포트 기록의 형식 검증 |
-| `tools/tiers.json` | 티어표(매체 이름 → 점수). 레시피가 이 파일을 가리킨다 |
+| `tools/tiers.json` | 티어표(매체마다 `name`, `points`, `aliases`를 가진 목록). 레시피가 이 파일을 가리킨다 |
 | `tools/selection.py` | 토픽 점수 계산과 선정 규칙. CLI 겸용 |
 | `.gitattributes` | 생성물의 줄바꿈 변환 끄기 |
 | `tools/render.py` | 기록 → 날짜별 페이지 HTML, 기록 목록 → 아카이브 목록 HTML |
@@ -136,7 +136,7 @@ def test_collection_entry_shape(self): ...          # outlet 문자열, reached 
 - Create: `tools/tiers.json`, `tools/selection.py`, `tests/test_selection.py`
 
 **Interfaces:**
-- Produces: `score(sources: list[dict], tiers: dict[str, int]) -> int`, `select_topics(candidates: list[dict], tiers: dict[str, int]) -> list[dict]`(각 토픽에 `score`를 넣어 실릴 순서대로 반환), `load_tiers() -> dict[str, int]`.
+- Produces: `score(sources: list[dict], tiers: dict[str, Outlet]) -> int`, `select_topics(candidates: list[dict], tiers: dict[str, Outlet]) -> list[dict]`(각 토픽에 `score`를 넣어 실릴 순서대로 반환), `load_tiers() -> dict[str, Outlet]`. `Outlet(name, points)`는 티어표의 매체 하나이고, `load_tiers()`는 소문자 매체 이름과 별칭마다 그 매체의 `Outlet`을 준다.
 - CLI: `python -m tools.selection candidates.json`은 선정된 토픽 목록을 JSON으로 stdout에 낸다. 실행은 이 결과에 있는 토픽만 요약한다.
 
 - [ ] **Step 1: 실패하는 테스트 작성.** 사례 표 하나를 `subTest`로 돈다.
@@ -156,7 +156,24 @@ def test_collection_entry_shape(self): ...          # outlet 문자열, reached 
 | 다시 적용 | 선정 결과를 다시 입력 | 결과가 같다(멱등) |
 
 - [ ] **Step 2: 실패 확인** — `python -m unittest tests.test_selection -v`
-- [ ] **Step 3: 구현.** `tiers.json`은 `{"bbc": 3, "the guardian": 3, "guardian": 3, "financial times": 3, "ft": 3, "wall street journal": 3, "wsj": 3, "new york times": 3, "nyt": 3, "npr": 2, "deutsche welle": 2, "dw": 2, "france24": 2, "france 24": 2, "al jazeera": 2, "google news": 1}`. 조회는 매체 이름을 `strip().lower()` 한 값으로 하고 없으면 1.
+- [ ] **Step 3: 구현.** `tiers.json`은 매체마다 `name`, `points`, `aliases`를 적는 목록이다.
+
+  ```json
+  [
+    {"name": "BBC", "points": 3, "aliases": []},
+    {"name": "The Guardian", "points": 3, "aliases": ["Guardian"]},
+    {"name": "Financial Times", "points": 3, "aliases": ["FT", "파이낸셜타임스"]},
+    {"name": "Wall Street Journal", "points": 3, "aliases": ["The Wall Street Journal", "WSJ", "월스트리트저널"]},
+    {"name": "New York Times", "points": 3, "aliases": ["The New York Times", "NYT", "뉴욕타임스"]},
+    {"name": "NPR", "points": 2, "aliases": []},
+    {"name": "Deutsche Welle", "points": 2, "aliases": ["DW"]},
+    {"name": "France24", "points": 2, "aliases": ["France 24", "프랑스24"]},
+    {"name": "Al Jazeera", "points": 2, "aliases": ["알자지라", "알 자지라", "Al자지라"]},
+    {"name": "Google News", "points": 1, "aliases": []}
+  ]
+  ```
+
+  `load_tiers()`는 매체 이름과 별칭을 `strip().lower()` 한 값마다 `Outlet(name, points)`를 주고, 한 이름이 두 매체에 속하면 `ValueError`를 낸다. `score`는 매체 이름을 같은 방식으로 조회해 별칭을 한 매체로 모은 뒤 점수를 더하고, 표에 없는 매체는 1점으로 센다.
 - [ ] **Step 4: 통과 확인**
 - [ ] **Step 5: 커밋** — `feat: 토픽 선정 규칙`
 
@@ -222,7 +239,7 @@ def test_every_report_round_trips(self):
 - Create: `tools/publish.py`, `tests/test_publish.py`, `tests/gitfixture.py`
 
 **Interfaces:**
-- Consumes: `validate`, `select_topics`, `load_tiers`, `render_page`, `render_archive`. `load_tiers()`는 매체 이름과 별칭(소문자)마다 `Outlet(name, points)`를 주고, 한 별칭이 두 매체에 속하면 `ValueError`를 낸다(#22, Task 2의 `dict[str, int]`를 대신한다). 발행은 그 값을 `select_topics`에 그대로 넘긴다. 티어표를 읽다 난 `ValueError`는 기록을 고쳐 풀 수 없으므로 `rejected`가 아니라 `failed`로 끝낸다.
+- Consumes: `validate`, `select_topics`, `load_tiers`, `render_page`, `render_archive`. `load_tiers()`는 매체 이름과 별칭(소문자)마다 `Outlet(name, points)`를 주고, 한 이름이 두 매체에 속하면 `ValueError`를 낸다(#22). 발행은 그 값을 `select_topics`에 그대로 넘긴다. 티어표를 읽다 난 `ValueError`는 기록을 고쳐 풀 수 없으므로 `rejected`가 아니라 `failed`로 끝낸다.
 - Produces:
   - `publish(draft_path: str, repo: str, *, now: datetime | None = None, replace: bool = False, check_only: bool = False) -> Result`
   - `Result(kind: str, message: str)`, `kind`은 `"published" | "already" | "rejected" | "failed" | "checked"`.
@@ -282,7 +299,7 @@ failed
 - Create: `tools/check.py`, `tests/test_check.py`, `.github/workflows/check.yml`
 
 **Interfaces:**
-- Consumes: `render_page`, `render_archive`, `validate`, `load_tiers`, `score`. `load_tiers()`는 매체 이름과 별칭(소문자)마다 `Outlet(name, points)`를 주고, 한 별칭이 두 매체에 속하면 `ValueError`를 낸다(#22, Task 2의 `dict[str, int]`를 대신한다). 매체가 1티어인지는 표를 직접 뒤지지 않고 `score([{"outlet": 이름}], tiers) == 3`으로 판단한다(별칭·대소문자·공백이 선정과 같게 처리된다).
+- Consumes: `render_page`, `render_archive`, `validate`, `load_tiers`, `score`. `load_tiers()`는 매체 이름과 별칭(소문자)마다 `Outlet(name, points)`를 주고, 한 이름이 두 매체에 속하면 `ValueError`를 낸다(#22). 매체가 1티어인지는 표를 직접 뒤지지 않고 `score([{"outlet": 이름}], tiers) == 3`으로 판단한다(별칭·대소문자·공백이 선정과 같게 처리된다).
 - Produces: `check(repo: str, today: str, rev: str = "HEAD") -> list[str]`(문제 목록, `rev`의 git 객체를 읽는다). CLI: `python -m tools.check [--today YYYY-MM-DD] [--rev REV]`, 문제가 있으면 한 줄씩 출력하고 종료 코드 1.
 
 - [ ] **Step 1: 실패하는 테스트 작성**

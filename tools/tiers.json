@@ -1,12 +1,12 @@
 [
   {"name": "BBC", "points": 3, "aliases": []},
   {"name": "The Guardian", "points": 3, "aliases": ["Guardian"]},
-  {"name": "Financial Times", "points": 3, "aliases": ["FT"]},
-  {"name": "Wall Street Journal", "points": 3, "aliases": ["The Wall Street Journal", "WSJ"]},
-  {"name": "New York Times", "points": 3, "aliases": ["The New York Times", "NYT"]},
+  {"name": "Financial Times", "points": 3, "aliases": ["FT", "파이낸셜타임스"]},
+  {"name": "Wall Street Journal", "points": 3, "aliases": ["The Wall Street Journal", "WSJ", "월스트리트저널"]},
+  {"name": "New York Times", "points": 3, "aliases": ["The New York Times", "NYT", "뉴욕타임스"]},
   {"name": "NPR", "points": 2, "aliases": []},
   {"name": "Deutsche Welle", "points": 2, "aliases": ["DW"]},
-  {"name": "France24", "points": 2, "aliases": ["France 24"]},
-  {"name": "Al Jazeera", "points": 2, "aliases": []},
+  {"name": "France24", "points": 2, "aliases": ["France 24", "프랑스24"]},
+  {"name": "Al Jazeera", "points": 2, "aliases": ["알자지라", "알 자지라", "Al자지라"]},
   {"name": "Google News", "points": 1, "aliases": []}
 ]
