@@ -4,26 +4,49 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from typing import NamedTuple
 
 UNLISTED_POINTS = 1
 MIN_CANDIDATE_POINTS = 2
 FILLER_POINTS = 1
 MAX_TOPICS = 10
 MIN_TOPICS = 3
+TIERS_PATH = Path(__file__).with_name("tiers.json")
 
 
-def load_tiers() -> dict[str, int]:
-    """티어표(소문자 매체 이름 → 점수)를 읽는다."""
-    return json.loads(Path(__file__).with_name("tiers.json").read_text(encoding="utf-8"))
+class Outlet(NamedTuple):
+    """티어표의 매체 하나."""
+
+    name: str
+    points: int
 
 
-def score(sources: list[dict], tiers: dict[str, int]) -> int:
-    """서로 다른 매체의 티어 점수 합. 매체 이름의 대소문자와 앞뒤 공백은 무시한다."""
-    outlets = {source["outlet"].strip().lower() for source in sources}
-    return sum(tiers.get(outlet, UNLISTED_POINTS) for outlet in outlets)
+def load_tiers(path: Path = TIERS_PATH) -> dict[str, Outlet]:
+    """티어표(소문자 매체 이름과 별칭 → 매체)를 읽는다. 한 이름이 두 매체에 속하면 ValueError."""
+    tiers = {}
+    for entry in json.loads(path.read_text(encoding="utf-8")):
+        outlet = Outlet(entry["name"], entry["points"])
+        for name in dict.fromkeys(map(_key, [entry["name"], *entry["aliases"]])):
+            if name in tiers:
+                raise ValueError(
+                    f"티어표: {name!r}이(가) 두 매체에 속함: {tiers[name].name}, {outlet.name}"
+                )
+            tiers[name] = outlet
+    return tiers
 
 
-def select_topics(candidates: list[dict], tiers: dict[str, int]) -> list[dict]:
+def score(sources: list[dict], tiers: dict[str, Outlet]) -> int:
+    """서로 다른 매체의 티어 점수 합. 별칭은 한 매체로 모으고, 이름의 대소문자와 앞뒤 공백은 무시한다."""
+    names = {_key(source["outlet"]) for source in sources}
+    outlets = {tiers.get(name, Outlet(name, UNLISTED_POINTS)) for name in names}
+    return sum(outlet.points for outlet in outlets)
+
+
+def _key(name: str) -> str:
+    return name.strip().lower()
+
+
+def select_topics(candidates: list[dict], tiers: dict[str, Outlet]) -> list[dict]:
     """실릴 토픽을 순서대로 돌려준다. 토픽마다 계산한 `score`가 들어간다."""
     scored = [{**topic, "score": score(topic["sources"], tiers)} for topic in candidates]
     # sorted는 안정 정렬이라 동점은 입력 순서를 유지한다.

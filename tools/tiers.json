@@ -1,18 +1,12 @@
-{
-  "bbc": 3,
-  "the guardian": 3,
-  "guardian": 3,
-  "financial times": 3,
-  "ft": 3,
-  "wall street journal": 3,
-  "wsj": 3,
-  "new york times": 3,
-  "nyt": 3,
-  "npr": 2,
-  "deutsche welle": 2,
-  "dw": 2,
-  "france24": 2,
-  "france 24": 2,
-  "al jazeera": 2,
-  "google news": 1
-}
+[
+  {"name": "BBC", "points": 3, "aliases": []},
+  {"name": "The Guardian", "points": 3, "aliases": ["Guardian"]},
+  {"name": "Financial Times", "points": 3, "aliases": ["FT"]},
+  {"name": "Wall Street Journal", "points": 3, "aliases": ["The Wall Street Journal", "WSJ"]},
+  {"name": "New York Times", "points": 3, "aliases": ["The New York Times", "NYT"]},
+  {"name": "NPR", "points": 2, "aliases": []},
+  {"name": "Deutsche Welle", "points": 2, "aliases": ["DW"]},
+  {"name": "France24", "points": 2, "aliases": ["France 24"]},
+  {"name": "Al Jazeera", "points": 2, "aliases": []},
+  {"name": "Google News", "points": 1, "aliases": []}
+]
