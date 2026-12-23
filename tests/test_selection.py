@@ -33,10 +33,13 @@ class ScoreTest(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual(score(sources(*outlets), load_tiers()), expected)
 
-    def test_every_outlet_in_the_spec_has_its_tier(self):
+    def test_every_listed_outlet_name_has_its_tier(self):
         by_points = {
-            3: ["BBC", "The Guardian", "Financial Times", "Wall Street Journal", "New York Times"],
-            2: ["NPR", "Deutsche Welle", "France24", "Al Jazeera"],
+            3: [
+                "BBC", "The Guardian", "Guardian", "Financial Times", "FT",
+                "Wall Street Journal", "WSJ", "New York Times", "NYT",
+            ],
+            2: ["NPR", "Deutsche Welle", "DW", "France24", "France 24", "Al Jazeera"],
             1: ["Google News"],
         }
         for points, outlets in by_points.items():

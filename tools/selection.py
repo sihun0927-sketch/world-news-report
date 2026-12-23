@@ -6,7 +6,8 @@ import sys
 from pathlib import Path
 
 UNLISTED_POINTS = 1
-CANDIDATE_POINTS = 2
+MIN_CANDIDATE_POINTS = 2
+FILLER_POINTS = 1
 MAX_TOPICS = 10
 MIN_TOPICS = 3
 
@@ -27,9 +28,9 @@ def select_topics(candidates: list[dict], tiers: dict[str, int]) -> list[dict]:
     scored = [{**topic, "score": score(topic["sources"], tiers)} for topic in candidates]
     # sorted는 안정 정렬이라 동점은 입력 순서를 유지한다.
     ranked = sorted(scored, key=lambda topic: topic["score"], reverse=True)
-    selected = [topic for topic in ranked if topic["score"] >= CANDIDATE_POINTS][:MAX_TOPICS]
+    selected = [topic for topic in ranked if topic["score"] >= MIN_CANDIDATE_POINTS][:MAX_TOPICS]
     if len(selected) < MIN_TOPICS:
-        fillers = [topic for topic in ranked if topic["score"] == 1]
+        fillers = [topic for topic in ranked if topic["score"] == FILLER_POINTS]
         selected += fillers[: MIN_TOPICS - len(selected)]
     return selected
 
