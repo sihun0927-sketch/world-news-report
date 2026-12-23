@@ -7,6 +7,6 @@
   {"name": "NPR", "points": 2, "aliases": []},
   {"name": "Deutsche Welle", "points": 2, "aliases": ["DW"]},
   {"name": "France24", "points": 2, "aliases": ["France 24", "프랑스24"]},
-  {"name": "Al Jazeera", "points": 2, "aliases": ["알자지라"]},
+  {"name": "Al Jazeera", "points": 2, "aliases": ["알자지라", "알 자지라", "Al자지라"]},
   {"name": "Google News", "points": 1, "aliases": []}
 ]

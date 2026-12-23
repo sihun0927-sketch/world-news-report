@@ -168,7 +168,7 @@ def test_collection_entry_shape(self): ...          # outlet 문자열, reached 
     {"name": "NPR", "points": 2, "aliases": []},
     {"name": "Deutsche Welle", "points": 2, "aliases": ["DW"]},
     {"name": "France24", "points": 2, "aliases": ["France 24", "프랑스24"]},
-    {"name": "Al Jazeera", "points": 2, "aliases": ["알자지라"]},
+    {"name": "Al Jazeera", "points": 2, "aliases": ["알자지라", "알 자지라", "Al자지라"]},
     {"name": "Google News", "points": 1, "aliases": []}
   ]
   ```
@@ -239,7 +239,7 @@ def test_every_report_round_trips(self):
 - Create: `tools/publish.py`, `tests/test_publish.py`, `tests/gitfixture.py`
 
 **Interfaces:**
-- Consumes: `validate`, `select_topics`, `load_tiers`, `render_page`, `render_archive`. `load_tiers()`는 매체 이름과 별칭(소문자)마다 `Outlet(name, points)`를 주고, 한 별칭이 두 매체에 속하면 `ValueError`를 낸다(#22). 발행은 그 값을 `select_topics`에 그대로 넘긴다. 티어표를 읽다 난 `ValueError`는 기록을 고쳐 풀 수 없으므로 `rejected`가 아니라 `failed`로 끝낸다.
+- Consumes: `validate`, `select_topics`, `load_tiers`, `render_page`, `render_archive`. `load_tiers()`는 매체 이름과 별칭(소문자)마다 `Outlet(name, points)`를 주고, 한 이름이 두 매체에 속하면 `ValueError`를 낸다(#22). 발행은 그 값을 `select_topics`에 그대로 넘긴다. 티어표를 읽다 난 `ValueError`는 기록을 고쳐 풀 수 없으므로 `rejected`가 아니라 `failed`로 끝낸다.
 - Produces:
   - `publish(draft_path: str, repo: str, *, now: datetime | None = None, replace: bool = False, check_only: bool = False) -> Result`
   - `Result(kind: str, message: str)`, `kind`은 `"published" | "already" | "rejected" | "failed" | "checked"`.
@@ -299,7 +299,7 @@ failed
 - Create: `tools/check.py`, `tests/test_check.py`, `.github/workflows/check.yml`
 
 **Interfaces:**
-- Consumes: `render_page`, `render_archive`, `validate`, `load_tiers`, `score`. `load_tiers()`는 매체 이름과 별칭(소문자)마다 `Outlet(name, points)`를 주고, 한 별칭이 두 매체에 속하면 `ValueError`를 낸다(#22). 매체가 1티어인지는 표를 직접 뒤지지 않고 `score([{"outlet": 이름}], tiers) == 3`으로 판단한다(별칭·대소문자·공백이 선정과 같게 처리된다).
+- Consumes: `render_page`, `render_archive`, `validate`, `load_tiers`, `score`. `load_tiers()`는 매체 이름과 별칭(소문자)마다 `Outlet(name, points)`를 주고, 한 이름이 두 매체에 속하면 `ValueError`를 낸다(#22). 매체가 1티어인지는 표를 직접 뒤지지 않고 `score([{"outlet": 이름}], tiers) == 3`으로 판단한다(별칭·대소문자·공백이 선정과 같게 처리된다).
 - Produces: `check(repo: str, today: str, rev: str = "HEAD") -> list[str]`(문제 목록, `rev`의 git 객체를 읽는다). CLI: `python -m tools.check [--today YYYY-MM-DD] [--rev REV]`, 문제가 있으면 한 줄씩 출력하고 종료 코드 1.
 
 - [ ] **Step 1: 실패하는 테스트 작성**

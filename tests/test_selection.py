@@ -33,7 +33,7 @@ class ScoreTest(unittest.TestCase):
             ("NYT 표기", ["NYT", "New York Times", "The New York Times", "뉴욕타임스"], 3),
             ("DW 표기", ["DW", "Deutsche Welle"], 2),
             ("France24 표기", ["France24", "France 24", "프랑스24"], 2),
-            ("Al Jazeera 표기", ["Al Jazeera", "알자지라"], 2),
+            ("Al Jazeera 표기", ["Al Jazeera", "알자지라", "알 자지라", "Al자지라"], 2),
             ("별칭의 대소문자·공백", [" ft ", "FINANCIAL TIMES"], 3),
             ("별칭으로 모은 뒤 다른 매체와 합산", ["FT", "Financial Times", "NPR", "CNN"], 6),
             ("출처 없음", [], 0),
@@ -51,7 +51,7 @@ class ScoreTest(unittest.TestCase):
             ],
             2: [
                 "NPR", "Deutsche Welle", "DW", "France24", "France 24", "프랑스24",
-                "Al Jazeera", "알자지라",
+                "Al Jazeera", "알자지라", "알 자지라", "Al자지라",
             ],
             1: ["Google News"],
         }
