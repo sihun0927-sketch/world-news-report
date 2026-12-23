@@ -27,6 +27,7 @@ class ScoreTest(unittest.TestCase):
             ("표기만 다른 같은 매체", ["BBC", " bbc "], 3),
             ("표기만 다른 표 밖 매체", ["CNN", "cnn "], 1),
             ("서로 다른 표 밖 매체", ["CNN", "Reuters"], 2),
+            ("같은 매체의 다른 표기", ["FT", "Financial Times"], 3),
             ("출처 없음", [], 0),
         ]
         for name, outlets, expected in cases:
@@ -37,7 +38,8 @@ class ScoreTest(unittest.TestCase):
         by_points = {
             3: [
                 "BBC", "The Guardian", "Guardian", "Financial Times", "FT",
-                "Wall Street Journal", "WSJ", "New York Times", "NYT",
+                "Wall Street Journal", "WSJ", "The Wall Street Journal",
+                "New York Times", "NYT", "The New York Times",
             ],
             2: ["NPR", "Deutsche Welle", "DW", "France24", "France 24", "Al Jazeera"],
             1: ["Google News"],
@@ -46,6 +48,36 @@ class ScoreTest(unittest.TestCase):
             for outlet in outlets:
                 with self.subTest(outlet):
                     self.assertEqual(score(sources(outlet), load_tiers()), points)
+
+
+class LoadTiersTest(unittest.TestCase):
+    def load(self, *entries):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "tiers.json"
+            path.write_text(json.dumps(entries, ensure_ascii=False), encoding="utf-8")
+            return load_tiers(path)
+
+    def test_name_shared_by_two_outlets_is_an_error(self):
+        cases = [
+            ("별칭과 별칭", ["Financial Times", "FT"], ["Free Times", "FT"], "ft"),
+            ("대소문자·공백만 다른 별칭", ["Financial Times", "FT"], ["Free Times", " ft "], "ft"),
+            ("별칭과 매체 이름", ["Financial Times", "FT"], ["FT"], "ft"),
+            ("점수까지 같은 같은 이름", ["BBC"], ["BBC"], "bbc"),
+        ]
+        for case, first, second, shared in cases:
+            with self.subTest(case):
+                entries = [
+                    {"name": name, "points": 3, "aliases": aliases}
+                    for name, *aliases in (first, second)
+                ]
+                with self.assertRaises(ValueError) as caught:
+                    self.load(*entries)
+                for expected in (repr(shared), first[0], second[0]):
+                    self.assertIn(expected, str(caught.exception))
+
+    def test_name_repeated_within_one_outlet_is_allowed(self):
+        tiers = self.load({"name": "BBC", "points": 3, "aliases": ["bbc"]})
+        self.assertEqual(score(sources("BBC", "bbc"), tiers), 3)
 
 
 # 점수마다 그 점수가 나오는 매체 구성 하나
@@ -93,6 +125,16 @@ class SelectTopicsTest(unittest.TestCase):
             with self.subTest(name):
                 selected = select_topics(candidates(*points), load_tiers())
                 self.assertEqual([t["headline"] for t in selected], expected)
+
+    def test_aliases_are_merged_before_ranking(self):
+        topics = [
+            {"headline": "FT 두 표기", "sources": sources("FT", "Financial Times")},
+            {"headline": "BBC와 NPR", "sources": sources("BBC", "NPR")},
+        ]
+        self.assertEqual(
+            [(t["headline"], t["score"]) for t in select_topics(topics, load_tiers())],
+            [("BBC와 NPR", 5), ("FT 두 표기", 3)],
+        )
 
     def test_reapplying_to_the_result_changes_nothing(self):
         for name, points, _ in self.CASES:
