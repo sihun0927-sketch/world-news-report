@@ -28,6 +28,13 @@ class ScoreTest(unittest.TestCase):
             ("표기만 다른 표 밖 매체", ["CNN", "cnn "], 1),
             ("서로 다른 표 밖 매체", ["CNN", "Reuters"], 2),
             ("같은 매체의 다른 표기", ["FT", "Financial Times"], 3),
+            ("Guardian 표기", ["Guardian", "The Guardian"], 3),
+            ("WSJ 표기", ["WSJ", "Wall Street Journal", "The Wall Street Journal"], 3),
+            ("NYT 표기", ["NYT", "New York Times", "The New York Times"], 3),
+            ("DW 표기", ["DW", "Deutsche Welle"], 2),
+            ("France24 표기", ["France24", "France 24"], 2),
+            ("별칭의 대소문자·공백", [" ft ", "FINANCIAL TIMES"], 3),
+            ("별칭으로 모은 뒤 다른 매체와 합산", ["FT", "Financial Times", "NPR", "CNN"], 6),
             ("출처 없음", [], 0),
         ]
         for name, outlets, expected in cases:
@@ -63,6 +70,7 @@ class LoadTiersTest(unittest.TestCase):
             ("대소문자·공백만 다른 별칭", ["Financial Times", "FT"], ["Free Times", " ft "], "ft"),
             ("별칭과 매체 이름", ["Financial Times", "FT"], ["FT"], "ft"),
             ("점수까지 같은 같은 이름", ["BBC"], ["BBC"], "bbc"),
+            ("여럿 겹치면 먼저 적힌 이름", ["Financial Times", "FT"], ["Financial Times", "FT"], "financial times"),
         ]
         for case, first, second, shared in cases:
             with self.subTest(case):

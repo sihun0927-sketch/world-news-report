@@ -26,7 +26,7 @@ def load_tiers(path: Path = TIERS_PATH) -> dict[str, Outlet]:
     tiers = {}
     for entry in json.loads(path.read_text(encoding="utf-8")):
         outlet = Outlet(entry["name"], entry["points"])
-        for name in {_key(name) for name in [entry["name"], *entry["aliases"]]}:
+        for name in dict.fromkeys(map(_key, [entry["name"], *entry["aliases"]])):
             if name in tiers:
                 raise ValueError(
                     f"티어표: {name!r}이(가) 두 매체에 속함: {tiers[name].name}, {outlet.name}"
