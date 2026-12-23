@@ -27,12 +27,13 @@ class ScoreTest(unittest.TestCase):
             ("표기만 다른 같은 매체", ["BBC", " bbc "], 3),
             ("표기만 다른 표 밖 매체", ["CNN", "cnn "], 1),
             ("서로 다른 표 밖 매체", ["CNN", "Reuters"], 2),
-            ("같은 매체의 다른 표기", ["FT", "Financial Times"], 3),
+            ("같은 매체의 다른 표기", ["FT", "Financial Times", "파이낸셜타임스"], 3),
             ("Guardian 표기", ["Guardian", "The Guardian"], 3),
-            ("WSJ 표기", ["WSJ", "Wall Street Journal", "The Wall Street Journal"], 3),
-            ("NYT 표기", ["NYT", "New York Times", "The New York Times"], 3),
+            ("WSJ 표기", ["WSJ", "Wall Street Journal", "The Wall Street Journal", "월스트리트저널"], 3),
+            ("NYT 표기", ["NYT", "New York Times", "The New York Times", "뉴욕타임스"], 3),
             ("DW 표기", ["DW", "Deutsche Welle"], 2),
-            ("France24 표기", ["France24", "France 24"], 2),
+            ("France24 표기", ["France24", "France 24", "프랑스24"], 2),
+            ("Al Jazeera 표기", ["Al Jazeera", "알자지라"], 2),
             ("별칭의 대소문자·공백", [" ft ", "FINANCIAL TIMES"], 3),
             ("별칭으로 모은 뒤 다른 매체와 합산", ["FT", "Financial Times", "NPR", "CNN"], 6),
             ("출처 없음", [], 0),
@@ -44,11 +45,14 @@ class ScoreTest(unittest.TestCase):
     def test_every_listed_outlet_name_has_its_tier(self):
         by_points = {
             3: [
-                "BBC", "The Guardian", "Guardian", "Financial Times", "FT",
-                "Wall Street Journal", "WSJ", "The Wall Street Journal",
-                "New York Times", "NYT", "The New York Times",
+                "BBC", "The Guardian", "Guardian", "Financial Times", "FT", "파이낸셜타임스",
+                "Wall Street Journal", "WSJ", "The Wall Street Journal", "월스트리트저널",
+                "New York Times", "NYT", "The New York Times", "뉴욕타임스",
             ],
-            2: ["NPR", "Deutsche Welle", "DW", "France24", "France 24", "Al Jazeera"],
+            2: [
+                "NPR", "Deutsche Welle", "DW", "France24", "France 24", "프랑스24",
+                "Al Jazeera", "알자지라",
+            ],
             1: ["Google News"],
         }
         for points, outlets in by_points.items():
