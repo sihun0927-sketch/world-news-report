@@ -2,7 +2,7 @@
 
 ### Issue tracker
 
-Issues live in this repo's GitHub Issues (`sihun0927-sketch/world-news-report`), managed with the `gh` CLI. See `docs/agents/issue-tracker.md`.
+Issues live in this repo's GitHub Issues (`sihun0927-sketch/world-news-report`), managed with the `gh` CLI. Read an issue with its comments: the Agent Brief is a comment. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
