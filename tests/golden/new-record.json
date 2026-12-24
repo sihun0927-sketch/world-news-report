@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-25",
+  "topics": [
+    {
+      "headline": "P&G, \"가격 인상\" 철회 — 관세 <25% 조건",
+      "summary": "P&G가 관세율이 25%보다 낮으면(<25%) 가격을 올리지 않겠다고 밝혔다. 회사는 \"소비자 부담을 먼저 본다\"고 전했다.",
+      "sources": [
+        {
+          "outlet": "FT",
+          "url": "https://www.ft.com/content/1"
+        },
+        {
+          "outlet": "BBC",
+          "url": "https://www.bbc.com/news/1"
+        }
+      ],
+      "score": 6
+    },
+    {
+      "headline": "유럽 정상회의, 국방 공동 조달 합의",
+      "summary": "회원국들이 방공체계를 함께 사기로 했다. L'Orient Today는 중동 배치 물량에 영향이 있다고 전했다.",
+      "sources": [
+        {
+          "outlet": "Financial Times",
+          "url": "https://www.ft.com/content/2"
+        },
+        {
+          "outlet": "Reuters",
+          "url": "https://www.reuters.com/2"
+        }
+      ],
+      "score": 4
+    }
+  ],
+  "sectors": [
+    {
+      "name": "소비재·유통",
+      "reason": "관세 결과에 따라 P&G 등의 가격 정책이 갈린다."
+    },
+    {
+      "name": "방산·방공",
+      "reason": "공동 조달로 유럽 수주가 늘어난다."
+    }
+  ],
+  "note": "BBC·FT 외 1티어 매체에 닿지 못했다"
+}

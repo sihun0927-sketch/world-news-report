@@ -169,7 +169,7 @@ def test_collection_entry_shape(self): ...          # outlet 문자열, reached 
 
 **Interfaces:**
 - Consumes: 기록 형식(위 표).
-- Produces: `render_page(record: dict, prev_date: str | None) -> str`, `render_archive(records: list[dict]) -> str`, `korean_date(iso: str) -> str`(`"2026-12-24"` → `"2026년 12월 24일"`).
+- Produces: `render_page(record: dict, tiers: dict[str, Outlet], prev_date: str | None) -> str`(`prev_date`는 #6에서 더한다. `tiers`는 `load_tiers()`의 값이고 메타 줄의 매체 수를 세는 데 쓴다), `render_archive(records: list[dict]) -> str`, `korean_date(iso: str) -> str`(`"2026-12-24"` → `"2026년 12월 24일"`).
 
 - [ ] **Step 1: 실패하는 테스트 작성**
 
@@ -177,7 +177,7 @@ def test_collection_entry_shape(self): ...          # outlet 문자열, reached 
 def test_page_matches_golden(self): ...             # with-sources 기록 → golden 파일과 바이트 일치
 def test_text_is_escaped(self):
     r = sample(); r["topics"][0]["headline"] = 'P&G <b>"x"</b>'
-    self.assertIn("P&amp;G &lt;b&gt;&quot;x&quot;&lt;/b&gt;", render_page(r, None))
+    self.assertIn("P&amp;G &lt;b&gt;&quot;x&quot;&lt;/b&gt;", render_page(r, load_tiers(), None))
 def test_title_and_h1_use_korean_date(self): ...    # "세계 뉴스 리포트 — 2026년 12월 24일" 두 곳
 def test_meta_line_is_counted(self): ...            # "수집 매체 4곳 · 주요 토픽 3건 · 최근 24시간 기준", note가 있으면 " · " 뒤에 붙음
 def test_legacy_meta_and_footer_are_verbatim(self): ...
@@ -188,7 +188,7 @@ def test_archive_lists_newest_first_with_first_headline(self): ...
 ```
 
 - [ ] **Step 2: 실패 확인**
-- [ ] **Step 3: 구현.** `<style>`과 `<head>`는 `2026-12-23.html`에서 그대로 옮긴 문자열 상수. 모든 텍스트는 `html.escape(s, quote=True)`. 매체 수는 `sources`의 서로 다른 `outlet` 수. 출처는 요약 `<p>` 뒤 `<p class="sources">`에 `<a href>` 나열. 푸터는 `세계 뉴스 리포트 · 자동 생성`과 링크 둘. `.sources`와 푸터 링크용 CSS 두 줄을 `<style>` 끝에 추가.
+- [ ] **Step 3: 구현.** `<style>`과 `<head>`는 `2026-12-23.html`에서 그대로 옮긴 문자열 상수. 모든 텍스트는 `html.escape(s, quote=True)`. 매체 수는 모든 토픽의 `sources`에 나온 서로 다른 매체 수이고, 토픽 점수와 같은 `selection.distinct_outlets`로 센다(별칭은 한 매체로 모은다). 그래서 별칭을 더하면 이미 발행된 페이지의 매체 수가 달라질 수 있고, 그때는 그 페이지들을 다시 렌더해 함께 커밋한다. `legacy`가 있는 기록은 영향이 없다. 출처는 요약 `<p>` 뒤 `<p class="sources">`에 `<a href>` 나열. 푸터는 `세계 뉴스 리포트 · 자동 생성`과 링크 둘. `.sources`와 푸터 링크용 CSS 두 줄을 `<style>` 끝에 추가.
 - [ ] **Step 4: golden 파일 생성과 눈 확인.** `2026-12-23.html`을 브라우저에서 원본과 나란히 열어 디자인이 같은지 본 뒤 golden으로 저장.
 - [ ] **Step 5: 통과 확인 후 커밋** — `feat: 렌더 module`
 

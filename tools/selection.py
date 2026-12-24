@@ -36,10 +36,14 @@ def load_tiers(path: Path = TIERS_PATH) -> dict[str, Outlet]:
 
 
 def score(sources: list[dict], tiers: dict[str, Outlet]) -> int:
-    """서로 다른 매체의 티어 점수 합. 별칭은 한 매체로 모으고, 이름의 대소문자와 앞뒤 공백은 무시한다."""
+    """서로 다른 매체의 티어 점수 합."""
+    return sum(outlet.points for outlet in distinct_outlets(sources, tiers))
+
+
+def distinct_outlets(sources: list[dict], tiers: dict[str, Outlet]) -> set[Outlet]:
+    """출처에 나온 서로 다른 매체. 별칭은 한 매체로 모으고, 이름의 대소문자와 앞뒤 공백은 무시한다."""
     names = {_key(source["outlet"]) for source in sources}
-    outlets = {tiers.get(name, Outlet(name, UNLISTED_POINTS)) for name in names}
-    return sum(outlet.points for outlet in outlets)
+    return {tiers.get(name, Outlet(name, UNLISTED_POINTS)) for name in names}
 
 
 def _key(name: str) -> str:
