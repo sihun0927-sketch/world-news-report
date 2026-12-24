@@ -107,6 +107,17 @@ class RenderPageTest(unittest.TestCase):
                 r["topics"] = [topic(f"토픽 {o}", o) for o in outlets]
                 self.assertIn(f"수집 매체 {count}곳 · 주요 토픽 {len(outlets)}건", render(r))
 
+    def test_meta_line_does_not_count_the_collection_record(self):
+        # 닿은 매체는 2곳, 수집 기록 전체는 3곳이지만 출처에 나온 매체는 1곳이다.
+        r = sample()
+        r["topics"] = [topic("토픽", "BBC")]
+        r["collection"] = [
+            {"outlet": "BBC", "reached": True, "articles": 3, "error": None},
+            {"outlet": "NPR", "reached": True, "articles": 2, "error": None},
+            {"outlet": "DW", "reached": False, "articles": 0, "error": "접근 제한"},
+        ]
+        self.assertIn("수집 매체 1곳 · 주요 토픽 1건", render(r))
+
     def test_note_follows_the_meta_line(self):
         r = sample()
         r["note"] = "일부 매체에 닿지 못했다"
@@ -138,7 +149,7 @@ class RenderPageTest(unittest.TestCase):
         r["note"] = "메모"
         r["legacy"] = {
             "meta": "수집 매체 약 9곳(Stars & Stripes · L'Orient Today) · 주요 토픽 7건",
-            "footer": "세계 뉴스 자동 리포트 · KST 07:00 기준. 출처: White & Case 등.",
+            "footer": "세계 뉴스 자동 리포트 · KST 07:00 기준. 출처: White & Case, AT&amp;T <b>등</b>.",
         }
         shown = shown_texts(render(r))
         self.assertIn(r["legacy"]["meta"], shown)

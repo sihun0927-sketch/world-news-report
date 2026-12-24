@@ -136,7 +136,7 @@ def test_collection_entry_shape(self): ...          # outlet 문자열, reached 
 - Create: `tools/tiers.json`, `tools/selection.py`, `tests/test_selection.py`
 
 **Interfaces:**
-- Produces: `score(sources: list[dict], tiers: dict[str, Outlet]) -> int`, `select_topics(candidates: list[dict], tiers: dict[str, Outlet]) -> list[dict]`(각 토픽에 `score`를 넣어 실릴 순서대로 반환), `load_tiers() -> dict[str, Outlet]`. `Outlet(name, points)`는 티어표의 매체 하나이고, `load_tiers()`는 소문자 매체 이름과 별칭마다 그 매체의 `Outlet`을 준다.
+- Produces: `score(sources: list[dict], tiers: dict[str, Outlet]) -> int`, `distinct_outlets(sources: list[dict], tiers: dict[str, Outlet]) -> set[Outlet]`(별칭을 모은 서로 다른 매체. 점수와 메타 줄의 매체 수가 함께 쓴다), `select_topics(candidates: list[dict], tiers: dict[str, Outlet]) -> list[dict]`(각 토픽에 `score`를 넣어 실릴 순서대로 반환), `load_tiers() -> dict[str, Outlet]`. `Outlet(name, points)`는 티어표의 매체 하나이고, `load_tiers()`는 소문자 매체 이름과 별칭마다 그 매체의 `Outlet`을 준다.
 - CLI: `python -m tools.selection candidates.json`은 선정된 토픽 목록을 JSON으로 stdout에 낸다. 실행은 이 결과에 있는 토픽만 요약한다.
 
 - [ ] **Step 1: 실패하는 테스트 작성.** 사례 표 하나를 `subTest`로 돈다.
@@ -165,16 +165,16 @@ def test_collection_entry_shape(self): ...          # outlet 문자열, reached 
 ### Task 3: 렌더
 
 **Files:**
-- Create: `tools/render.py`, `tests/test_render.py`, `tests/golden/2026-12-23.html`, `tests/golden/with-sources.html`, `tests/golden/archive.html`
+- Create: `tools/render.py`, `tests/test_render.py`, `tests/golden/2026-12-23.html`(발행된 원본 그대로), `tests/golden/new-record.html`, `tests/golden/with-sources.html`(#5), `tests/golden/archive.html`(#6). 날짜별 페이지의 기준 파일마다 입력 기록이 같은 이름의 `.json`으로 있다
 
 **Interfaces:**
-- Consumes: 기록 형식(위 표).
+- Consumes: 기록 형식(위 표), `load_tiers`, `distinct_outlets`.
 - Produces: `render_page(record: dict, tiers: dict[str, Outlet], prev_date: str | None) -> str`(`prev_date`는 #6에서 더한다. `tiers`는 `load_tiers()`의 값이고 메타 줄의 매체 수를 세는 데 쓴다), `render_archive(records: list[dict]) -> str`, `korean_date(iso: str) -> str`(`"2026-12-24"` → `"2026년 12월 24일"`).
 
 - [ ] **Step 1: 실패하는 테스트 작성**
 
 ```python
-def test_page_matches_golden(self): ...             # with-sources 기록 → golden 파일과 바이트 일치
+def test_page_matches_golden(self): ...             # 2026-12-23, new-record, with-sources(#5) 기록 → golden 파일과 바이트 일치
 def test_text_is_escaped(self):
     r = sample(); r["topics"][0]["headline"] = 'P&G <b>"x"</b>'
     self.assertIn("P&amp;G &lt;b&gt;&quot;x&quot;&lt;/b&gt;", render_page(r, load_tiers(), None))
@@ -188,7 +188,7 @@ def test_archive_lists_newest_first_with_first_headline(self): ...
 ```
 
 - [ ] **Step 2: 실패 확인**
-- [ ] **Step 3: 구현.** `<style>`과 `<head>`는 `2026-12-23.html`에서 그대로 옮긴 문자열 상수. 모든 텍스트는 `html.escape(s, quote=True)`. 매체 수는 모든 토픽의 `sources`에 나온 서로 다른 매체 수이고, 토픽 점수와 같은 `selection.distinct_outlets`로 센다(별칭은 한 매체로 모은다). 그래서 별칭을 더하면 이미 발행된 페이지의 매체 수가 달라질 수 있고, 그때는 그 페이지들을 다시 렌더해 함께 커밋한다. `legacy`가 있는 기록은 영향이 없다. 출처는 요약 `<p>` 뒤 `<p class="sources">`에 `<a href>` 나열. 푸터는 `세계 뉴스 리포트 · 자동 생성`과 링크 둘. `.sources`와 푸터 링크용 CSS 두 줄을 `<style>` 끝에 추가.
+- [ ] **Step 3: 구현.** `<style>`과 `<head>`는 `2026-12-23.html`에서 그대로 옮긴 문자열 상수. 모든 텍스트는 `html.escape(s, quote=True)`. 매체 수는 모든 토픽의 `sources`에 나온 서로 다른 매체 수이고, 토픽 점수와 같은 `selection.distinct_outlets`로 센다(별칭은 한 매체로 모은다). 그래서 별칭을 더하면 이미 발행된 페이지의 매체 수가 달라질 수 있고, 그때는 그 페이지들을 다시 렌더해 함께 커밋한다(가장 최근 페이지가 달라지면 그 사본인 `index.html`도 함께). `legacy`가 있는 기록은 영향이 없다. 출처는 요약 `<p>` 뒤 `<p class="sources">`에 `<a href>` 나열. 푸터는 `세계 뉴스 리포트 · 자동 생성`과 링크 둘. `.sources`와 푸터 링크용 CSS 두 줄을 `<style>` 끝에 추가.
 - [ ] **Step 4: golden 파일 생성과 눈 확인.** `2026-12-23.html`을 브라우저에서 원본과 나란히 열어 디자인이 같은지 본 뒤 golden으로 저장.
 - [ ] **Step 5: 통과 확인 후 커밋** — `feat: 렌더 module`
 
@@ -200,7 +200,7 @@ def test_archive_lists_newest_first_with_first_headline(self): ...
 - Create: `archive.html`
 
 **Interfaces:**
-- Consumes: `validate(record, legacy=True)`, `render_page`, `render_archive`.
+- Consumes: `validate(record, legacy=True)`, `load_tiers`, `render_page`(티어표를 함께 넘긴다), `render_archive`.
 - Produces: `extract(html_text: str, date: str) -> dict`(legacy 기록).
 
 - [ ] **Step 1: 왕복 테스트 작성** (`tests/test_render.py`에 추가)
@@ -224,7 +224,7 @@ def test_every_report_round_trips(self):
 - Create: `tools/publish.py`, `tests/test_publish.py`, `tests/gitfixture.py`
 
 **Interfaces:**
-- Consumes: `validate`, `select_topics`, `load_tiers`, `render_page`, `render_archive`. `load_tiers()`가 주는 값과 `ValueError`를 내는 조건은 Task 2의 Step 3에 적혀 있다(#22). 발행은 그 값을 `select_topics`에 그대로 넘긴다. 티어표를 읽다 난 `ValueError`는 기록을 고쳐 풀 수 없으므로 `rejected`가 아니라 `failed`로 끝낸다.
+- Consumes: `validate`, `select_topics`, `load_tiers`, `render_page`, `render_archive`. `load_tiers()`가 주는 값과 `ValueError`를 내는 조건은 Task 2의 Step 3에 적혀 있다(#22). 발행은 그 값을 `select_topics`와 `render_page`에 그대로 넘긴다. 티어표를 읽다 난 `ValueError`는 기록을 고쳐 풀 수 없으므로 `rejected`가 아니라 `failed`로 끝낸다.
 - Produces:
   - `publish(draft_path: str, repo: str, *, now: datetime | None = None, replace: bool = False, check_only: bool = False) -> Result`
   - `Result(kind: str, message: str)`, `kind`은 `"published" | "already" | "rejected" | "failed" | "checked"`.
@@ -284,7 +284,7 @@ failed
 - Create: `tools/check.py`, `tests/test_check.py`, `.github/workflows/check.yml`
 
 **Interfaces:**
-- Consumes: `render_page`, `render_archive`, `validate`, `load_tiers`, `score`. `load_tiers()`가 주는 값과 `ValueError`를 내는 조건은 Task 2의 Step 3에 적혀 있다(#22). 매체가 1티어인지는 표를 직접 뒤지지 않고 `score([{"outlet": 이름}], tiers) == 3`으로 판단한다(별칭·대소문자·공백이 선정과 같게 처리된다).
+- Consumes: `render_page`, `render_archive`, `validate`, `load_tiers`, `score`. `load_tiers()`가 주는 값과 `ValueError`를 내는 조건은 Task 2의 Step 3에 적혀 있다(#22). 점검은 그 값을 `render_page`에도 넘긴다. 매체가 1티어인지는 표를 직접 뒤지지 않고 `score([{"outlet": 이름}], tiers) == 3`으로 판단한다(별칭·대소문자·공백이 선정과 같게 처리된다).
 - Produces: `check(repo: str, today: str, rev: str = "HEAD") -> list[str]`(문제 목록, `rev`의 git 객체를 읽는다). CLI: `python -m tools.check [--today YYYY-MM-DD] [--rev REV]`, 문제가 있으면 한 줄씩 출력하고 종료 코드 1.
 
 - [ ] **Step 1: 실패하는 테스트 작성**
